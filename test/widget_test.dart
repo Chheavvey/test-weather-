@@ -7,24 +7,46 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:overmorrow/main.dart';
+import 'package:overmorrow/services/preferences_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('App loads smoke test', (WidgetTester tester) async {
+    // Initialize mock preferences
+    SharedPreferences.setMockInitialValues({
+      'Language': 'English',
+      'Temperature': '˚C',
+      'Precipitation': 'mm',
+      'Wind': 'm/s',
+      'Time mode': '12 hour',
+      'Radar haptics': true,
+      'Image source': 'network',
+      'Search provider': 'weatherapi',
+      'Layout order': ['sunstatus', 'rain indicator', 'hourly', 'alerts', 'radar', 'daily', 'air quality'],
+      'Text scale': 1.0,
+      'LastPlaceN': 'New York',
+      'LastCord': '40.7128, -74.0060',
+    });
+
+    await PreferenceUtils.init();
+
+    final commonProviders = [
+      ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ChangeNotifierProvider(create: (_) => SettingsProvider()),
+    ];
+
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: commonProviders,
+        child: const MyApp(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify that MyApp is successfully pumped
+    expect(find.byType(MyApp), findsOneWidget);
   });
 }
+

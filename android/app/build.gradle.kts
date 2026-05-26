@@ -86,3 +86,11 @@ dependencies {
     implementation(project(":home_widget"))
     implementation("com.google.code.gson:gson:2.13.1")
 }
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.glance:glance-appwidget:1.1.1")
+        force("androidx.glance:glance-material3:1.1.1")
+    }
+}
+
